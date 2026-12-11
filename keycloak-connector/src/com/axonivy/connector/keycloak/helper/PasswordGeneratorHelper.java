@@ -17,7 +17,7 @@ public class PasswordGeneratorHelper {
 
   public static String generatePassword() {
     List<Character> pwdChars = IntStream.range(0, 12)
-        .mapToObj(i -> ALL_CHARS.charAt(random.nextInt(ALL_CHARS.length()))).collect(Collectors.toList());
+        .mapToObj(_ -> ALL_CHARS.charAt(random.nextInt(ALL_CHARS.length()))).collect(Collectors.toList());
     Collections.shuffle(pwdChars, random);
     return pwdChars.stream().collect(StringBuilder::new, StringBuilder::append, StringBuilder::append).toString();
   }
