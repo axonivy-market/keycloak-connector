@@ -7,8 +7,9 @@
   xmlns:p="primefaces"
   xmlns:pe="primefaces.extensions">
 <cc:interface componentType="IvyComponent">
-  <cc:attribute name="registration" required="true" />
-  <cc:attribute name="readOnly" default="false" />
+  <cc:attribute name="registration" required="true"
+    type="com.axonivy.connector.keycloak.persistence.entities.Registration" />
+  <cc:attribute name="readOnly" type="java.lang.Boolean" default="false" />
 </cc:interface>
 
 <cc:implementation>
@@ -53,7 +54,7 @@
         value="#{cc.attrs.registration.phoneNumber}" />
       <p:message for="contactNumber" />
     </div>
-    <h:panelGroup rendered="#{readOnly}">
+    <h:panelGroup rendered="#{cc.attrs.readOnly}">
       <div class="field col-12 md:col-6">
         <p:outputLabel
           value="#{ivy.cms.co('/Labels/CompanyName')}"
@@ -63,13 +64,13 @@
           value="#{cc.attrs.registration.companyName}" />
         <p:message for="companyName" />
       </div>
-      <div class="field col-12 md:col-6 field-chips">
+      <div class="field col-12 md:col-6">
         <p:outputLabel
           value="#{ivy.cms.co('/Labels/AccountNumber')}"
           for="accountNumbers" />
-        <p:chips id="accountNumbers" styleClass="w-full" required="true"
+        <p:inputText id="accountNumbers" styleClass="w-full" required="true"
           disabled="#{cc.attrs.readOnly}"
-          value="#{cc.attrs.registration.accountNumbers}" />
+          value="#{cc.attrs.registration.accountNumber}" />
         <p:message for="accountNumbers" />
       </div>
     </h:panelGroup>
@@ -83,7 +84,7 @@
         counterTemplate="{1}/{2}"
         value="#{cc.attrs.registration.additionalInformation}" />
       <h:outputText id="display" class="block"
-        rendered="#{not isReadOnly}" />
+        rendered="#{not cc.attrs.readOnly}" />
     </div>
   </div>
 </cc:implementation>
