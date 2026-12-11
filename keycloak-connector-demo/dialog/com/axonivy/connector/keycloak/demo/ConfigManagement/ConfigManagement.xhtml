@@ -22,8 +22,9 @@
               <p:fileUpload id="jar-upload" mode="simple"
                 skinSimple="true"
                 listener="#{adminManagementBean.readJarFile}"
-                auto="true" sizeLimit="10000000"
-                update="upload-message themes" />
+                auto="true" update="upload-message themes">
+                <p:validateFile sizeLimit="10000000" />
+              </p:fileUpload>
             </div>
             <div class="field col-12 md:col-6">
               <p:outputLabel

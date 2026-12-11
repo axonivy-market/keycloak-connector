@@ -40,12 +40,11 @@ public class UserUpdateBean implements Serializable {
     closeDialog();
   }
 
-  public int disable() {
+  public void disable() {
     service.disableUser(realmName, userId);
     registration.setUserStatus(UserStatus.LOCKED);
     repo.save(registration);
     closeDialog();
-    return 1;
   }
 
   public void reset() {
