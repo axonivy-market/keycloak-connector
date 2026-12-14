@@ -9,7 +9,10 @@
       "type" : "RequestStart",
       "name" : "register",
       "config" : {
-        "signature" : "register"
+        "signature" : "register",
+        "permission" : {
+          "anonymous" : true
+        }
       },
       "visual" : {
         "at" : { "x" : 80, "y" : 264 }
@@ -84,30 +87,8 @@
       "config" : {
         "output" : {
           "code" : [
-            "import com.axonivy.connector.keycloak.enums.KeycloakVariable;",
-            "import com.axonivy.connector.keycloak.utils.VariableUtils;",
-            "import com.axonivy.connector.keycloak.enums.UserStatus;",
             "import com.axonivy.connector.keycloak.service.RegistrationService;",
-            "import sun.print.resources.serviceui;",
-            "import com.axonivy.connector.keycloak.service.UserServices;",
-            "import com.axonivy.connector.keycloak.enums.RejectReason;",
-            "import com.axonivy.connector.keycloak.persistence.repo.RegistrationRepository;",
-            "",
-            "UserServices userService= new UserServices();",
-            "RegistrationService registrationService = new RegistrationService();",
-            "Boolean isApplicationExisted = registrationService.isEmailExisted(in.registration.email);",
-            "String realmName = VariableUtils.getVariable(KeycloakVariable.REALM_NAME);",
-            "Boolean isUserExisted = userService.isExistedUserEmail(in.registration.email, realmName);",
-            "if (isApplicationExisted) {",
-            "  in.registration.rejectReason = RejectReason.EXISTED_REGISTRATION;",
-            "} else if (isUserExisted) {",
-            "  in.registration.rejectReason = RejectReason.EXISTED_USER;",
-            "} else {",
-            "  in.isValidRegistration = true;",
-            "  in.registration.setUserStatus(UserStatus.REQUESTED);",
-            "  in.registration.setUserName(in.registration.getEmail());",
-            "  in.registrationId = registrationService.save(in.registration);",
-            "}"
+            "in.registrationId = new RegistrationService().submit(in.registration);"
           ]
         }
       },
@@ -123,7 +104,7 @@
       "name" : "is valid registration?",
       "config" : {
         "conditions" : {
-          "f10" : "in.isValidRegistration"
+          "f10" : "in.registration.rejectReason == null"
         }
       },
       "visual" : {
@@ -253,7 +234,7 @@
     }, {
       "id" : "f19",
       "type" : "Script",
-      "name" : "update registration & prepare email",
+      "name" : "update registration",
       "config" : {
         "output" : {
           "code" : [
@@ -306,16 +287,14 @@
       ]
     }, {
       "id" : "f33",
-      "type" : "EMail",
-      "name" : "Confirmation Mail",
+      "type" : "Script",
+      "name" : "Send confirmation mail",
       "config" : {
-        "headers" : {
-          "subject" : "<%= in.mail.subject %>",
-          "from" : "<%= in.mail.from %>",
-          "to" : "<%= in.mail.to %>"
-        },
-        "message" : {
-          "body" : "<%= in.mail.body %>"
+        "output" : {
+          "code" : [
+            "import com.axonivy.connector.keycloak.mail.MailService;",
+            "new MailService().sendApprovalMail(in.keycloakUser);"
+          ]
         }
       },
       "visual" : {
@@ -603,7 +582,7 @@
         "labelOffset" : { "y" : -24 }
       },
       "connect" : [
-        { "id" : "f56", "to" : "f57", "label" : {
+        { "id" : "f56", "to" : "f33", "label" : {
             "name" : "yes",
             "offset" : { "x" : -83, "y" : 14 }
           }, "color" : "default" },
@@ -612,24 +591,6 @@
             "segment" : 1.5,
             "offset" : { "x" : -255, "y" : 14 }
           } }
-      ]
-    }, {
-      "id" : "f57",
-      "type" : "Script",
-      "name" : "prepare confirmation maill",
-      "config" : {
-        "output" : {
-          "code" : [
-            "import com.axonivy.connector.keycloak.mail.MailService;",
-            "in.mail = new MailService().generateApprovalMail(in.keycloakUser);"
-          ]
-        }
-      },
-      "visual" : {
-        "at" : { "x" : 1296, "y" : 592 }
-      },
-      "connect" : [
-        { "id" : "f58", "to" : "f33", "color" : "default" }
       ]
     } ],
   "layout" : {
