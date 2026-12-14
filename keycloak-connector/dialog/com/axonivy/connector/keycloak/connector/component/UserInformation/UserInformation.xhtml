@@ -38,10 +38,8 @@
         for="emailAddress" />
       <p:inputText id="emailAddress" required="true" styleClass="w-full"
         disabled="#{cc.attrs.readOnly}"
-        validatorMessage="#{ivy.cms.co('/uk.phd.core/Validation/invalidEmail')}"
         value="#{cc.attrs.registration.email}">
-        <f:validateRegex for="emailAddress"
-          pattern="^[_A-Za-z0-9-\+]+(\.[_A-Za-z0-9-]+)*@[A-Za-z0-9-]+(\.[A-Za-z0-9]+)*(\.[A-Za-z]{2,})$" />
+        <f:validator for="emailAddress" validatorId="registrationEmailValidator" />
       </p:inputText>
       <p:message for="emailAddress" />
     </div>
