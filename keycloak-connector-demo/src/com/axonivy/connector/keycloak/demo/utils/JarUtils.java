@@ -7,20 +7,20 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-import org.apache.commons.lang3.StringUtils;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 public class JarUtils {
+  private static final JsonMapper JSON_MAPPER = new JsonMapper();
   private static final String AVAILABLE_THEME_PATH = "META-INF/keycloak-themes.json";
   private static final String LOGIN_FTL_PATH = "theme/%s/login/login.ftl";
   private static final String THEME_PROPERTIES_CONTENT = "parent=%s\nimport=common/keycloak\n";
@@ -34,17 +34,21 @@ public class JarUtils {
   public static List<String> readThemeNameFromJar(JarFile jarFile) throws IOException {
     ZipEntry themesEntry = jarFile.getEntry(AVAILABLE_THEME_PATH);
     List<String> themes = new ArrayList<>();
-    if (themesEntry != null) {
-      InputStream themesInputStream = jarFile.getInputStream(themesEntry);
-      ObjectMapper mapper = new ObjectMapper();
-      JsonNode rootNode = mapper.readTree(themesInputStream);
-      JsonNode themesNode = rootNode.path("themes");
+    if (themesEntry == null) {
+      return themes;
+    }
+    try (InputStream themesInputStream = jarFile.getInputStream(themesEntry)) {
+      JsonNode themesNode = JSON_MAPPER.readTree(themesInputStream).path("themes");
       if (themesNode.isArray()) {
-        themesNode.forEach(themeNode -> {
-          Optional.ofNullable(themeNode.path("name")).filter(JsonNode::isTextual).map(JsonNode::asText)
-              .ifPresent(themes::add);
-        });
+        for (JsonNode themeNode : themesNode) {
+          JsonNode name = themeNode.path("name");
+          if (name.isString()) {
+            themes.add(name.asString());
+          }
+        }
       }
+    } catch (JacksonException e) {
+      throw new IOException("Invalid Keycloak themes metadata", e);
     }
     return themes;
   }
@@ -54,9 +58,10 @@ public class JarUtils {
 
     try (ZipOutputStream zipOutputStream = new ZipOutputStream(byteArrayOutputStream)) {
       String loginTemplatePath = String.format(LOGIN_FTL_PATH, referencesTheme);
-      JarEntry loginTemplateEntry = jarFile.stream()
-          .filter(entry -> StringUtils.equals(entry.getName(), loginTemplatePath)).findAny()
-          .orElseThrow(() -> new IOException("Template file not found in JAR: " + loginTemplatePath));
+      JarEntry loginTemplateEntry = jarFile.getJarEntry(loginTemplatePath);
+      if (loginTemplateEntry == null) {
+        throw new IOException("Template file not found in JAR: " + loginTemplatePath);
+      }
 
       // Create entry for custom theme
       try (InputStream inputStream = jarFile.getInputStream(loginTemplateEntry)) {
