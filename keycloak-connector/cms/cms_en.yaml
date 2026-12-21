@@ -21,6 +21,10 @@ Dialogs:
     DuplicatedApplicationSummary: Registration in Progress
     DuplicatedUserMailMessage: An account with this email already exists. If you forgot your password, you can reset it.
     DuplicatedUserMailSummary: Account Already Exists
+    InvalidEmailMessage: Enter a valid email address.
+    InvalidEmailSummary: Invalid email address
+    InvalidNameMessage: Enter a first and last name of up to 255 characters. Use letters and common name punctuation such as apostrophes and hyphens.
+    InvalidNameSummary: Invalid name
     Title: User Registration
   UserUpdate:
     Title: User Update

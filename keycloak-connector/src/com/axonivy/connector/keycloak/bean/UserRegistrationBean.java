@@ -1,10 +1,11 @@
 package com.axonivy.connector.keycloak.bean;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.context.FacesContext;
+import java.io.Serializable;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import jakarta.faces.view.ViewScoped;
+import jakarta.faces.context.FacesContext;
 
 import org.apache.commons.lang3.StringUtils;
 import org.primefaces.PF;
@@ -16,8 +17,8 @@ import com.axonivy.connector.keycloak.utils.FaceContexts;
 import ch.ivyteam.ivy.environment.Ivy;
 
 @ViewScoped
-@ManagedBean
-public class UserRegistrationBean {
+@Named
+public class UserRegistrationBean implements Serializable {
   private Registration application;
   public static final String SHOW_DIALOG_SCRIPT = "PF('error-message').show()";
   private String errorMessage = StringUtils.EMPTY;
@@ -29,13 +30,22 @@ public class UserRegistrationBean {
   }
   
   public void showMessage() {
-	    RejectReason rejectReason = application.getRejectReason();
-	    if (rejectReason != null) {
-	    errorMessage = rejectReason == RejectReason.EXISTED_REGISTRATION ? Ivy.cms().co("/Dialogs/UserRegistration/DuplicatedApplicationMessage") : Ivy.cms().co("/Dialogs/UserRegistration/DuplicatedUserMailMessage");
-	      errorSummary = rejectReason == RejectReason.EXISTED_REGISTRATION ? Ivy.cms().co("/Dialogs/UserRegistration/DuplicatedApplicationSummary") : Ivy.cms().co("/Dialogs/UserRegistration/DuplicatedUserMailSummary");
-	      addMessage(errorSummary, errorMessage);
-	      PF.current().ajax().update("growl");
-	    }
+    RejectReason rejectReason = application.getRejectReason();
+    if (rejectReason == null) {
+      return;
+    }
+
+    String key = "/Dialogs/UserRegistration/" + switch (rejectReason) {
+      case EXISTED_REGISTRATION -> "DuplicatedApplication";
+      case EXISTED_USER -> "DuplicatedUserMail";
+      case INVALID_NAME -> "InvalidName";
+      case INVALID_EMAIL -> "InvalidEmail";
+    };
+    var cms = Ivy.cms();
+    errorMessage = cms.co(key + "Message");
+    errorSummary = cms.co(key + "Summary");
+    addMessage(errorSummary, errorMessage);
+    PF.current().ajax().update("growl");
   }
   
   public void addMessage(String summary, String detail) {
