@@ -1,0 +1,29 @@
+{
+  "$schema" : "https://json-schema.axonivy.com/14.0/project/data-class.json",
+  "simpleName" : "GroupsData",
+  "namespace" : "connector.data",
+  "fields" : [ {
+    "name" : "realmName"
+  }, {
+    "name" : "groups",
+    "type" : "List<org.keycloak.www.client.GroupRepresentation>",
+    "modifiers" : [ ]
+  }, {
+    "name" : "group",
+    "type" : "org.keycloak.www.client.GroupRepresentation",
+    "modifiers" : [ ]
+  }, {
+    "name" : "error",
+    "type" : "ch.ivyteam.ivy.bpm.error.BpmError",
+    "modifiers" : [ ]
+  }, {
+    "name" : "responseStatusCode",
+    "type" : "Number"
+  }, {
+    "name" : "userId"
+  }, {
+    "name" : "groupId"
+  }, {
+    "name" : "errorMessage"
+  } ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema" : "https://json-schema.axonivy.com/14.0/project/data-class.json",
+  "simpleName" : "UserManagementData",
+  "namespace" : "com.axonivy.connector.keycloak.connector.UserManagement",
+  "fields" : [ {
+    "name" : "requestState",
+    "type" : "com.axonivy.connector.keycloak.enums.RequestState",
+    "modifiers" : [ ]
+  }, {
+    "name" : "registration",
+    "type" : "com.axonivy.connector.keycloak.persistence.entities.Registration",
+    "modifiers" : [ ]
+  } ]
+}

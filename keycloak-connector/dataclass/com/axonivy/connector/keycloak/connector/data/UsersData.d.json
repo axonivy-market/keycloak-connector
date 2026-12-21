@@ -1,0 +1,36 @@
+{
+  "$schema" : "https://json-schema.axonivy.com/14.0/project/data-class.json",
+  "simpleName" : "UsersData",
+  "namespace" : "com.axonivy.connector.keycloak.connector.data",
+  "fields" : [ {
+    "name" : "realmName",
+    "modifiers" : [ ]
+  }, {
+    "name" : "user",
+    "type" : "org.keycloak.www.client.UserRepresentation",
+    "modifiers" : [ ]
+  }, {
+    "name" : "users",
+    "type" : "List<org.keycloak.www.client.UserRepresentation>",
+    "modifiers" : [ ]
+  }, {
+    "name" : "userId",
+    "modifiers" : [ ]
+  }, {
+    "name" : "userQuery",
+    "type" : "com.axonivy.connector.keycloak.bo.UserQuery",
+    "modifiers" : [ ]
+  }, {
+    "name" : "error",
+    "type" : "ch.ivyteam.ivy.bpm.error.BpmError",
+    "modifiers" : [ ]
+  }, {
+    "name" : "responseStatusCode",
+    "type" : "Number",
+    "modifiers" : [ ]
+  }, {
+    "name" : "credential",
+    "type" : "org.keycloak.www.client.CredentialRepresentation",
+    "modifiers" : [ ]
+  } ]
+}
