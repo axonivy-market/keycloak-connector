@@ -13,7 +13,7 @@ import ch.ivyteam.ivy.environment.Ivy;
 
 public class RegistrationService {
   private static final Pattern EMAIL = Pattern.compile(
-      "^[_A-Za-z0-9+\\-]+(\\.[_A-Za-z0-9\\-]+)*@[A-Za-z0-9\\-]+(\\.[A-Za-z0-9]+)*(\\.[A-Za-z]{2,})$");
+      "^[_A-Za-z0-9+\\-]+(\\.[_A-Za-z0-9\\-]+)*@([A-Za-z0-9]([A-Za-z0-9\\-]*[A-Za-z0-9])?\\.)+[A-Za-z]{2,}$");
   private static final Pattern NAME = Pattern.compile("(?=.*\\p{L})[\\p{L}\\p{M}\\p{Zs}\\p{Pd}'’.·\\u200C\\u200D]+");
   private static final int MAX_NAME_LENGTH = 255;
   private static final int DEFAULT_RETRY_CYCLE_DURATION = 1000;

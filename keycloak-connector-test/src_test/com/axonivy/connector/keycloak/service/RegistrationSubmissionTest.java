@@ -25,6 +25,8 @@ class RegistrationSubmissionTest {
   void rejectsInvalidEmailOutsideTheForm() {
     assertRejected(RejectReason.INVALID_EMAIL, "Jane", "Doe", "not an email");
     assertRejected(RejectReason.INVALID_EMAIL, "Jane", "Doe", null);
+    assertRejected(RejectReason.INVALID_EMAIL, "Jane", "Doe", "jane@-example.com");
+    assertRejected(RejectReason.INVALID_EMAIL, "Jane", "Doe", "jane@example-.com");
   }
 
   @Test
@@ -33,6 +35,13 @@ class RegistrationSubmissionTest {
       assertTrue(RegistrationService.isValidName(name), name);
     }
     assertFalse(RegistrationService.isValidName("Jane\tDoe"));
+  }
+
+  @Test
+  void acceptsHyphenatedDomainLabels() {
+    for (String email : new String[] {"jane@mail.my-company.com", "jane@a.b-c.com", "jane@ex-ample.com"}) {
+      assertTrue(RegistrationService.isValidEmail(email), email);
+    }
   }
 
   private static void assertRejected(RejectReason reason, String firstName, String lastName, String email) {

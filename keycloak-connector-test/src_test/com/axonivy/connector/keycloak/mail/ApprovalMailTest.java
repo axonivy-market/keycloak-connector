@@ -21,7 +21,7 @@ class ApprovalMailTest {
   void keepsPersonalizedContentAsPlainText(AppFixture fixture) {
     fixture.var(KeycloakVariable.APP_MAIL.getVariablePath(), "accounts@example.com");
     var credential = new AdminrealmsCredentials();
-    credential.setValue("A'{2}<&>");
+    credential.setValue("A'{2}<&>${username}");
     var request = new UserRepresentation();
     request.setFirstName("Zoë <QA>");
     request.setEmail("zoe@example.com");
@@ -35,6 +35,6 @@ class ApprovalMailTest {
     assertEquals("text/plain", message.contentType().split(";", 2)[0]);
     assertTrue(message.content().contains("Dear Zoë <QA>,"));
     assertTrue(message.content().contains("Username: zoe@example.com"));
-    assertTrue(message.content().contains("Initial Password: A'{2}<&>"));
+    assertTrue(message.content().contains("Initial Password: A'{2}<&>${username}"));
   }
 }
