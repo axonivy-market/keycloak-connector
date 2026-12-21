@@ -3,10 +3,6 @@
   "simpleName" : "UserRegistrationData",
   "namespace" : "com.axonivy.connector.keycloak.connector.data",
   "fields" : [ {
-    "name" : "isValidRegistration",
-    "type" : "Boolean",
-    "modifiers" : [ ]
-  }, {
     "name" : "registration",
     "type" : "com.axonivy.connector.keycloak.persistence.entities.Registration",
     "modifiers" : [ ]
@@ -32,10 +28,6 @@
     "name" : "userId"
   }, {
     "name" : "realmName",
-    "modifiers" : [ ]
-  }, {
-    "name" : "mail",
-    "type" : "com.axonivy.connector.keycloak.mail.Mail",
     "modifiers" : [ ]
   } ]
 }

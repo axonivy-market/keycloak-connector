@@ -30,13 +30,22 @@ public class UserRegistrationBean implements Serializable {
   }
   
   public void showMessage() {
-	    RejectReason rejectReason = application.getRejectReason();
-	    if (rejectReason != null) {
-	    errorMessage = rejectReason == RejectReason.EXISTED_REGISTRATION ? Ivy.cms().co("/Dialogs/UserRegistration/DuplicatedApplicationMessage") : Ivy.cms().co("/Dialogs/UserRegistration/DuplicatedUserMailMessage");
-	      errorSummary = rejectReason == RejectReason.EXISTED_REGISTRATION ? Ivy.cms().co("/Dialogs/UserRegistration/DuplicatedApplicationSummary") : Ivy.cms().co("/Dialogs/UserRegistration/DuplicatedUserMailSummary");
-	      addMessage(errorSummary, errorMessage);
-	      PF.current().ajax().update("growl");
-	    }
+    RejectReason rejectReason = application.getRejectReason();
+    if (rejectReason == null) {
+      return;
+    }
+
+    String key = "/Dialogs/UserRegistration/" + switch (rejectReason) {
+      case EXISTED_REGISTRATION -> "DuplicatedApplication";
+      case EXISTED_USER -> "DuplicatedUserMail";
+      case INVALID_NAME -> "InvalidName";
+      case INVALID_EMAIL -> "InvalidEmail";
+    };
+    var cms = Ivy.cms();
+    errorMessage = cms.co(key + "Message");
+    errorSummary = cms.co(key + "Summary");
+    addMessage(errorSummary, errorMessage);
+    PF.current().ajax().update("growl");
   }
   
   public void addMessage(String summary, String detail) {
